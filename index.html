@@ -14,48 +14,56 @@
             --lose: #ef4444;
             --text: #f8fafc;
         }
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none; }
-        body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; display: flex; flex-direction: column; align-items: center; }
-        
-        .header { width: 100%; display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 10px 14px; border-radius: 14px; margin-bottom: 14px; }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; display: flex; flex-direction: column; align-items: center; }
+
+        .header { width: 100%; display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 10px 14px; border-radius: 14px; margin-bottom: 12px; }
         .balance { font-weight: bold; color: #facc15; font-size: 16px; }
-        .free-btn { background: #3b82f6; border: none; color: white; padding: 6px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .free-btn { background: #3b82f6; border: none; color: white; padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; }
         .free-btn:active { transform: scale(0.95); }
 
-        /* Колесо апгрейда */
-        .wheel-box { position: relative; width: 220px; height: 220px; margin: 10px 0 18px; display: flex; align-items: center; justify-content: center; }
-        .pointer { position: absolute; top: -10px; z-index: 10; width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 20px solid #facc15; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
-        .wheel { width: 100%; height: 100%; border-radius: 50%; border: 6px solid var(--card); box-shadow: 0 0 25px rgba(56, 189, 248, 0.25); transition: transform 3.5s cubic-bezier(0.15, 0.85, 0.2, 1); background: conic-gradient(var(--win) 0deg, #334155 0deg); }
-        .wheel-center { position: absolute; width: 130px; height: 130px; background: var(--bg); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 4px solid var(--card); }
-        .chance-val { font-size: 24px; font-weight: 800; color: var(--accent); }
-        .status-text { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+        /* Колесо */
+        .wheel-box { position: relative; width: 200px; height: 200px; margin: 6px 0 14px; display: flex; align-items: center; justify-content: center; }
+        .pointer { position: absolute; top: -10px; z-index: 10; width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 20px solid #facc15; }
+        .wheel { width: 100%; height: 100%; border-radius: 50%; border: 6px solid var(--card); transition: transform 3.5s cubic-bezier(0.15, 0.85, 0.2, 1); background: conic-gradient(var(--win) 0deg, #334155 0deg); }
+        .wheel-center { position: absolute; width: 120px; height: 120px; background: var(--bg); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 4px solid var(--card); }
+        .chance-val { font-size: 22px; font-weight: 800; color: var(--accent); }
+        .status-text { font-size: 11px; color: #94a3b8; margin-top: 2px; padding: 0 4px; }
 
-        /* Слоты выбора */
-        .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-bottom: 14px; }
-        .slot { background: var(--card); border-radius: 14px; padding: 12px; text-align: center; border: 2px dashed #334155; min-height: 95px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-        .slot.active { border-style: solid; border-color: var(--accent); }
-        .slot-emoji { font-size: 32px; }
+        /* Слоты-кнопки */
+        .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-bottom: 12px; }
+        .slot-btn { background: var(--card); border-radius: 14px; padding: 10px; text-align: center; border: 2px solid #334155; min-height: 92px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; color: var(--text); }
+        .slot-btn.active { border-color: var(--accent); background: #1e2d45; }
+        .slot-emoji { font-size: 30px; }
         .slot-name { font-size: 12px; margin-top: 4px; font-weight: 600; }
         .slot-price { font-size: 11px; color: #facc15; }
 
-        .spin-btn { width: 100%; padding: 14px; border-radius: 14px; border: none; background: linear-gradient(135deg, #22c55e, #16a34a); color: white; font-size: 16px; font-weight: 800; cursor: pointer; margin-bottom: 18px; box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3); }
-        .spin-btn:disabled { background: #334155; color: #64748b; box-shadow: none; cursor: not-allowed; }
+        .spin-btn { width: 100%; padding: 14px; border-radius: 14px; border: none; background: linear-gradient(135deg, #22c55e, #16a34a); color: white; font-size: 16px; font-weight: 800; cursor: pointer; margin-bottom: 14px; }
+        .spin-btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
 
-        /* Списки предметов */
-        .section-title { width: 100%; font-size: 14px; font-weight: 700; color: #94a3b8; margin: 6px 0 8px; }
-        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin-bottom: 14px; }
-        .item { background: var(--card); border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; border: 2px solid transparent; transition: 0.15s; }
-        .item.selected { border-color: var(--accent); background: #26354d; }
-        .item-emoji { font-size: 26px; }
-        .item-name { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
-        .item-price { font-size: 11px; color: #facc15; font-weight: bold; }
+        /* Вкладки переключения (Инвентарь / Выбор цели) */
+        .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-bottom: 12px; }
+        .tab-btn { padding: 12px; border-radius: 12px; border: 2px solid #334155; background: var(--card); color: #94a3b8; font-weight: 700; font-size: 14px; cursor: pointer; }
+        .tab-btn.active-tab { border-color: var(--accent); background: #0284c7; color: white; }
+
+        /* Сетка предметов с явными кнопками */
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; margin-bottom: 20px; }
+        .item-card { background: var(--card); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; align-items: center; border: 2px solid transparent; }
+        .item-card.selected { border-color: var(--accent); background: #26354d; }
+        .item-emoji { font-size: 32px; }
+        .item-name { font-size: 13px; font-weight: 600; margin-top: 4px; }
+        .item-price { font-size: 12px; color: #facc15; font-weight: bold; margin-bottom: 8px; }
+        
+        .select-action-btn { width: 100%; padding: 8px; border-radius: 8px; border: none; background: #3b82f6; color: white; font-weight: 700; font-size: 13px; cursor: pointer; }
+        .select-action-btn.chosen { background: #22c55e; }
+        .select-action-btn:active { transform: scale(0.96); }
     </style>
 </head>
 <body>
 
     <div class="header">
-        <div class="balance" id="totalValue">Инвентарь: 0 ⭐️</div>
-        <button class="free-btn" onclick="addFreeGift()">+ 🧸 Бесплатно</button>
+        <div class="balance" id="totalValue">Баланс: 0 ⭐️</div>
+        <button type="button" class="free-btn" id="freeBtn">+ 🧸 Бесплатно</button>
     </div>
 
     <div class="wheel-box">
@@ -63,30 +71,33 @@
         <div class="wheel" id="wheel"></div>
         <div class="wheel-center">
             <div class="chance-val" id="chanceDisplay">0%</div>
-            <div class="status-text" id="statusText">Выберите предметы</div>
+            <div class="status-text" id="statusText">Выбери подарок</div>
         </div>
     </div>
 
+    <!-- Два слота, нажатие на которые тоже открывает нужный раздел -->
     <div class="slots">
-        <div class="slot" id="srcSlot">
-            <span style="color:#64748b; font-size:12px;">Ваш подарок</span>
-        </div>
-        <div class="slot" id="tgtSlot">
-            <span style="color:#64748b; font-size:12px;">Желаемый подарок</span>
-        </div>
+        <button type="button" class="slot-btn" id="srcSlot">
+            <span style="color:#94a3b8; font-size:12px;">1. Нажми выбрать<br>СВОЙ ПОДАРОК</span>
+        </button>
+        <button type="button" class="slot-btn" id="tgtSlot">
+            <span style="color:#94a3b8; font-size:12px;">2. Нажми выбрать<br>ЦЕЛЬ АПГРЕЙДА</span>
+        </button>
     </div>
 
-    <button class="spin-btn" id="spinBtn" disabled onclick="spinUpgrade()">КРУТИТЬ АПГРЕЙД</button>
+    <button type="button" class="spin-btn" id="spinBtn" disabled>КРУТИТЬ АПГРЕЙД</button>
 
-    <div class="section-title">🎒 ТВОИ ПОДАРКИ (нажми чтобы поставить)</div>
-    <div class="grid" id="invGrid"></div>
+    <!-- Большие кнопки переключения между Инвентарем и Выбором цели -->
+    <div class="tabs">
+        <button type="button" class="tab-btn active-tab" id="tabInv">🎒 Мой инвентарь</button>
+        <button type="button" class="tab-btn" id="tabTarget">🎯 Выбор цели</button>
+    </div>
 
-    <div class="section-title">🎯 ВЫБЕРИ ЦЕЛЬ АПГРЕЙДА</div>
-    <div class="grid" id="targetGrid"></div>
+    <div class="grid" id="itemsGrid"></div>
 
 <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) tg.expand();
 
     const ALL_GIFTS = [
         { id: 1, name: "Мишка", price: 15, emoji: "🧸" },
@@ -105,24 +116,27 @@
         { id: 14, name: "Шар судьбы", price: 1000, emoji: "🔮" }
     ];
 
-    let inventory = JSON.parse(localStorage.getItem("tg_gifts_inv")) || [ALL_GIFTS[0], ALL_GIFTS[2]];
+    let inventory = [ALL_GIFTS[0], ALL_GIFTS[2]];
+    try {
+        const saved = localStorage.getItem("tg_gifts_inv_v2");
+        if (saved) inventory = JSON.parse(saved);
+    } catch (e) {}
+
+    let activeTab = "inv"; // "inv" или "target"
     let selectedSrcIndex = null;
     let selectedTarget = null;
     let isSpinning = false;
     let currentRotation = 0;
 
     function saveInv() {
-        localStorage.setItem("tg_gifts_inv", JSON.stringify(inventory));
+        try {
+            localStorage.setItem("tg_gifts_inv_v2", JSON.stringify(inventory));
+        } catch (e) {}
     }
 
-    function addFreeGift() {
+    function switchTab(tabName) {
         if (isSpinning) return;
-        if (inventory.length >= 12) {
-            alert("Максимум 12 подарков в инвентаре!");
-            return;
-        }
-        inventory.push(ALL_GIFTS[0]);
-        saveInv();
+        activeTab = tabName;
         render();
     }
 
@@ -136,73 +150,130 @@
 
     function render() {
         const total = inventory.reduce((sum, item) => sum + item.price, 0);
-        document.getElementById("totalValue").innerText = `Инвентарь: ${total} ⭐️`;
+        document.getElementById("totalValue").innerText = "Баланс: " + total + " ⭐️";
 
-        // Инвентарь
-        const invGrid = document.getElementById("invGrid");
-        invGrid.innerHTML = "";
-        inventory.forEach((item, idx) => {
-            const div = document.createElement("div");
-            div.className = "item" + (selectedSrcIndex === idx ? " selected" : "");
-            div.innerHTML = `<div class="item-emoji">${item.emoji}</div><div class="item-name">${item.name}</div><div class="item-price">${item.price} ⭐️</div>`;
-            div.onclick = () => {
-                if (isSpinning) return;
-                selectedSrcIndex = idx;
-                if (selectedTarget && selectedTarget.price <= item.price) selectedTarget = null;
-                render();
-            };
-            invGrid.appendChild(div);
-        });
-
-        // Цели
-        const targetGrid = document.getElementById("targetGrid");
-        targetGrid.innerHTML = "";
-        const minPrice = selectedSrcIndex !== null && inventory[selectedSrcIndex] ? inventory[selectedSrcIndex].price : 0;
-        ALL_GIFTS.filter(g => g.price > minPrice).forEach(gift => {
-            const div = document.createElement("div");
-            div.className = "item" + (selectedTarget && selectedTarget.id === gift.id ? " selected" : "");
-            div.innerHTML = `<div class="item-emoji">${gift.emoji}</div><div class="item-name">${gift.name}</div><div class="item-price">${gift.price} ⭐️</div>`;
-            div.onclick = () => {
-                if (isSpinning || selectedSrcIndex === null) return;
-                selectedTarget = gift;
-                render();
-            };
-            targetGrid.appendChild(div);
-        });
+        // Подсветка вкладок
+        document.getElementById("tabInv").className = "tab-btn" + (activeTab === "inv" ? " active-tab" : "");
+        document.getElementById("tabTarget").className = "tab-btn" + (activeTab === "target" ? " active-tab" : "");
 
         // Слоты
         const srcSlot = document.getElementById("srcSlot");
         if (selectedSrcIndex !== null && inventory[selectedSrcIndex]) {
             const s = inventory[selectedSrcIndex];
-            srcSlot.className = "slot active";
-            srcSlot.innerHTML = `<div class="slot-emoji">${s.emoji}</div><div class="slot-name">${s.name}</div><div class="slot-price">${s.price} ⭐️</div>`;
+            srcSlot.className = "slot-btn active";
+            srcSlot.innerHTML = "<div class='slot-emoji'>" + s.emoji + "</div><div class='slot-name'>" + s.name + "</div><div class='slot-price'>" + s.price + " ⭐️</div>";
         } else {
-            srcSlot.className = "slot";
-            srcSlot.innerHTML = `<span style="color:#64748b; font-size:12px;">Ваш подарок</span>`;
+            srcSlot.className = "slot-btn";
+            srcSlot.innerHTML = "<span style='color:#94a3b8; font-size:12px;'>1. Нажми выбрать<br><b>СВОЙ ПОДАРОК</b></span>";
         }
 
         const tgtSlot = document.getElementById("tgtSlot");
         if (selectedTarget) {
-            tgtSlot.className = "slot active";
-            tgtSlot.innerHTML = `<div class="slot-emoji">${selectedTarget.emoji}</div><div class="slot-name">${selectedTarget.name}</div><div class="slot-price">${selectedTarget.price} ⭐️</div>`;
+            tgtSlot.className = "slot-btn active";
+            tgtSlot.innerHTML = "<div class='slot-emoji'>" + selectedTarget.emoji + "</div><div class='slot-name'>" + selectedTarget.name + "</div><div class='slot-price'>" + selectedTarget.price + " ⭐️</div>";
         } else {
-            tgtSlot.className = "slot";
-            tgtSlot.innerHTML = `<span style="color:#64748b; font-size:12px;">Желаемый подарок</span>`;
+            tgtSlot.className = "slot-btn";
+            tgtSlot.innerHTML = "<span style='color:#94a3b8; font-size:12px;'>2. Нажми выбрать<br><b>ЦЕЛЬ АПГРЕЙДА</b></span>";
         }
 
-        // Колесо и кнопка
+        // Отрисовка списка по активной вкладке
+        const grid = document.getElementById("itemsGrid");
+        grid.innerHTML = "";
+
+        if (activeTab === "inv") {
+            if (inventory.length === 0) {
+                grid.innerHTML = "<div style='grid-column: span 2; text-align:center; color:#94a3b8; padding:20px;'>Инвентарь пуст! Нажми «+ 🧸 Бесплатно» сверху.</div>";
+            }
+            inventory.forEach((item, idx) => {
+                const isChosen = (selectedSrcIndex === idx);
+                const card = document.createElement("div");
+                card.className = "item-card" + (isChosen ? " selected" : "");
+                card.innerHTML =
+                    "<div class='item-emoji'>" + item.emoji + "</div>" +
+                    "<div class='item-name'>" + item.name + "</div>" +
+                    "<div class='item-price'>" + item.price + " ⭐️</div>";
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "select-action-btn" + (isChosen ? " chosen" : "");
+                btn.innerText = isChosen ? "✅ Выбрано" : "Выбрать";
+                btn.onclick = function() {
+                    if (isSpinning) return;
+                    selectedSrcIndex = idx;
+                    if (selectedTarget && selectedTarget.price <= item.price) {
+                        selectedTarget = null;
+                    }
+                    // Автоматически переключаем на вкладку выбора цели для удобства
+                    activeTab = "target";
+                    render();
+                };
+
+                card.appendChild(btn);
+                grid.appendChild(card);
+            });
+        } else {
+            const minPrice = (selectedSrcIndex !== null && inventory[selectedSrcIndex]) ? inventory[selectedSrcIndex].price : 0;
+            const availableTargets = ALL_GIFTS.filter(g => g.price > minPrice);
+
+            availableTargets.forEach(gift => {
+                const isChosen = (selectedTarget && selectedTarget.id === gift.id);
+                const card = document.createElement("div");
+                card.className = "item-card" + (isChosen ? " selected" : "");
+                card.innerHTML =
+                    "<div class='item-emoji'>" + gift.emoji + "</div>" +
+                    "<div class='item-name'>" + gift.name + "</div>" +
+                    "<div class='item-price'>" + gift.price + " ⭐️</div>";
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "select-action-btn" + (isChosen ? " chosen" : "");
+                btn.innerText = isChosen ? "✅ Цель выбрана" : "Выбрать цель";
+                btn.onclick = function() {
+                    if (isSpinning) return;
+                    if (selectedSrcIndex === null) {
+                        alert("Сначала выбери свой подарок в инвентаре!");
+                        switchTab("inv");
+                        return;
+                    }
+                    selectedTarget = gift;
+                    render();
+                };
+
+                card.appendChild(btn);
+                grid.appendChild(card);
+            });
+        }
+
+        // Колесо
         const chance = getChance();
         document.getElementById("chanceDisplay").innerText = chance + "%";
         const deg = (chance / 100) * 360;
 
         if (!isSpinning) {
-            document.getElementById("wheel").style.background = `conic-gradient(var(--win) 0deg ${deg}deg, #334155 ${deg}deg 360deg)`;
-            document.getElementById("statusText").innerText = chance > 0 ? "Готово к запуску" : "Выберите предметы";
+            document.getElementById("wheel").style.background = "conic-gradient(#22c55e 0deg " + deg + "deg, #334155 " + deg + "deg 360deg)";
+            document.getElementById("statusText").innerText = chance > 0 ? "Готово!" : "Выбери предметы";
         }
         document.getElementById("spinBtn").disabled = (chance <= 0 || isSpinning);
     }
 
-    function spinUpgrade() {
+    // Привязка кнопок
+    document.getElementById("tabInv").onclick = () => switchTab("inv");
+    document.getElementById("tabTarget").onclick = () => switchTab("target");
+    document.getElementById("srcSlot").onclick = () => switchTab("inv");
+    document.getElementById("tgtSlot").onclick = () => switchTab("target");
+
+    document.getElementById("freeBtn").onclick = function() {
+        if (isSpinning) return;
+        if (inventory.length >= 12) {
+            alert("Максимум 12 подарков в инвентаре!");
+            return;
+        }
+        inventory.push(ALL_GIFTS[0]);
+        saveInv();
+        switchTab("inv");
+    };
+
+    document.getElementById("spinBtn").onclick = function() {
         const chance = getChance();
         if (chance <= 0 || isSpinning) return;
 
@@ -213,32 +284,31 @@
         const roll = Math.random() * 100;
         const isWin = roll <= chance;
 
-        // Вычисляем угол остановки стрелки (0 deg = верх)
         const targetAngle = (roll / 100) * 360;
         const stopRotation = 360 - targetAngle;
         const extraSpins = 360 * 5;
         currentRotation = currentRotation - (currentRotation % 360) + extraSpins + stopRotation;
 
-        const wheel = document.getElementById("wheel");
-        wheel.style.transform = `rotate(${currentRotation}deg)`;
+        document.getElementById("wheel").style.transform = "rotate(" + currentRotation + "deg)";
 
-        setTimeout(() => {
+        setTimeout(function() {
             inventory.splice(selectedSrcIndex, 1);
             if (isWin) {
                 inventory.push(selectedTarget);
                 document.getElementById("statusText").innerText = "🎉 ПОБЕДА!";
-                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+                if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
             } else {
                 document.getElementById("statusText").innerText = "💥 СГОРЕЛО";
-                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+                if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
             }
             saveInv();
             selectedSrcIndex = null;
             selectedTarget = null;
             isSpinning = false;
+            activeTab = "inv";
             render();
         }, 3600);
-    }
+    };
 
     render();
 </script>
