@@ -5,16 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Telegram Gifts Upgrader</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<!-- Модалка подписки -->
-<div class="modal hidden" id="subModal">
-    <div class="modal-content">
-        <h2>🔒 Подарок за подписку</h2>
-        <div class="big">📢</div>
-        <p>Бесплатный подарок выдают только подписчикам канала.<br>Подпишись — и забирай!</p>
-        <button class="btn btn-free" id="goChannelBtn">📢 Подписаться на канал</button>
-        <button class="btn btn-secondary" onclick="closeSubModal()">Позже</button>
-    </div>
-</div>
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; }
     body {
@@ -24,6 +14,13 @@
         display: flex; flex-direction: column; align-items: center;
     }
     h1 { font-size: 20px; margin-bottom: 12px; text-align: center; }
+    .welcome {
+        width: 100%; max-width: 420px;
+        background: rgba(255,255,255,0.08);
+        border-radius: 12px; padding: 12px 14px;
+        font-size: 14px; line-height: 1.5;
+        margin-bottom: 12px; opacity: 0.95;
+    }
     .topbar {
         width: 100%; max-width: 420px;
         display: flex; justify-content: space-between;
@@ -52,7 +49,7 @@
     .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-free { background: linear-gradient(135deg, #43cea2, #185a9d); }
-    .btn-step { background: rgba(255,255,255,0.12); text-align: left; }
+    .btn-step { background: rgba(255,255,255,0.12); text-align: left; white-space: pre-line; }
     .btn-step.active { background: linear-gradient(135deg, #7f00ff, #e100ff); }
     .btn-spin {
         background: linear-gradient(135deg, #f5af19, #f12711);
@@ -98,7 +95,7 @@
         display: flex; align-items: center; justify-content: center;
         overflow: hidden; font-size: 30px; white-space: nowrap;
     }
-    .roulette span { display: inline-block; animation: none; }
+    .roulette span { display: inline-block; }
     .spinning .roulette span { animation: spinBlur 0.15s linear infinite; }
     @keyframes spinBlur {
         0% { transform: translateX(-40px); opacity: 0.4; }
@@ -110,6 +107,12 @@
 <body>
 
 <h1>🎁 Telegram Gifts Upgrader</h1>
+
+<div class="welcome">
+    👋 Добро пожаловать в Апгрейдер подарков!<br>
+    Забери бесплатный подарок за подписку, выбери свой подарок
+    и цель апгрейда — и крути. Удача решит всё 🎲
+</div>
 
 <div class="topbar">
     <span>Баланс: <span id="balance">0</span> ⭐️</span>
@@ -127,10 +130,12 @@
 
 <div class="section-title">Выбери подарок</div>
 
-<button class="btn btn-step" id="step1Btn">1. Нажми выбрать<br>СВОЙ ПОДАРОК</button>
+<button class="btn btn-step" id="step1Btn">1. Нажми выбрать
+СВОЙ ПОДАРОК</button>
 <div class="grid hidden" id="inventoryGrid"></div>
 
-<button class="btn btn-step" id="step2Btn">2. Нажми выбрать<br>ЦЕЛЬ АПГРЕЙДА</button>
+<button class="btn btn-step" id="step2Btn">2. Нажми выбрать
+ЦЕЛЬ АПГРЕЙДА</button>
 <div class="grid hidden" id="targetGrid"></div>
 
 <button class="btn btn-spin" id="spinBtn" disabled>КРУТИТЬ АПГРЕЙД</button>
@@ -148,6 +153,17 @@
     </div>
 </div>
 
+<!-- Модалка подписки -->
+<div class="modal hidden" id="subModal">
+    <div class="modal-content">
+        <h2>🔒 Подарок за подписку</h2>
+        <div class="big">📢</div>
+        <p>Бесплатный подарок выдают только подписчикам канала.<br>Подпишись — и забирай!</p>
+        <button class="btn btn-free" id="goChannelBtn">📢 Подписаться на канал</button>
+        <button class="btn btn-secondary" onclick="closeSubModal()">Позже</button>
+    </div>
+</div>
+
 <script>
 // ==================== Проверка подписки ====================
 // Бот открывает Mini App со ссылкой ?uid=...&free=1, если человек подписан.
@@ -155,6 +171,7 @@ const params = new URLSearchParams(window.location.search);
 const FREE_GIFT_ALLOWED = params.get("free") === "1";
 const USER_ID = params.get("uid") || "guest";
 const FREE_KEY = "freeGiftUsed_" + USER_ID;
+const CHANNEL_LINK = "https://t.me/+a6GwC8bqs-RlMzYy";
 
 // ==================== Каталог подарков ====================
 const GIFTS = [
@@ -172,8 +189,8 @@ const GIFTS = [
 // ==================== Состояние ====================
 let balance = parseInt(localStorage.getItem("balance_" + USER_ID) || "0");
 let inventory = JSON.parse(localStorage.getItem("inv_" + USER_ID) || "[]");
-let selectedMine = null;   // индекс в каталоге — свой подарок
-let selectedTarget = null; // индекс в каталоге — цель
+let selectedMine = null;
+let selectedTarget = null;
 let spinning = false;
 
 const $ = id => document.getElementById(id);
@@ -204,7 +221,6 @@ function currentChance() {
     const mine = GIFTS[selectedMine].price;
     const target = GIFTS[selectedTarget].price;
     if (target <= mine) return 100;
-    // Шанс = (цена своего / цена цели) * 90% — с небольшим запасом удачи
     return Math.round((mine / target) * 90);
 }
 
@@ -221,11 +237,11 @@ function renderGrid(gridId, list, onPick, selectedIdx) {
     });
 }
 
-function toggleGrid(gridId, btn) {
+function toggleGrid(gridId) {
     const grid = $(gridId);
     grid.classList.toggle("hidden");
-    if (gridId === "inventoryGrid") {
-        if (!grid.classList.contains("hidden")) {
+    if (!grid.classList.contains("hidden")) {
+        if (gridId === "inventoryGrid") {
             if (inventory.length === 0) {
                 grid.innerHTML = "<div style='grid-column:1/-1;opacity:0.7;padding:14px 0'>Пока пусто. Забери бесплатный подарок! 🧸</div>";
             } else {
@@ -236,9 +252,7 @@ function toggleGrid(gridId, btn) {
                 }, selectedMine);
             }
         }
-    }
-    if (gridId === "targetGrid") {
-        if (!grid.classList.contains("hidden")) {
+        if (gridId === "targetGrid") {
             renderGrid(gridId, GIFTS.map((_, i) => i), idx => {
                 selectedTarget = idx;
                 grid.classList.add("hidden");
@@ -249,13 +263,10 @@ function toggleGrid(gridId, btn) {
 }
 
 // ==================== Бесплатный подарок за подписку ====================
-const FREE_GIFTS = [0, 1, 2]; // 🧸 Медведь, 🌹 Роза, 🍰 Торт — что-то из них бесплатно
-
-const CHANNEL_LINK = "https://t.me/+a6GwC8bqs-RlMzYy";
+const FREE_GIFTS = [0, 1, 2]; // 🧸 Медведь, 🌹 Роза, 🍰 Торт
 
 function claimFreeGift() {
     if (!FREE_GIFT_ALLOWED) {
-        // Человек не подписан — показываем окно с предложением подписаться
         $("subModal").classList.remove("hidden");
         return;
     }
@@ -271,19 +282,8 @@ function claimFreeGift() {
     showResult("Бесплатный подарок!", GIFTS[idx].emoji, GIFTS[idx].name + " теперь в твоём инвентаре 🎉");
 }
 
-function closeSubModal() {
-    $("subModal").classList.add("hidden");
-}
-
-// Кнопка «Подписаться» — открывает канал прямо из Mini App
-$("goChannelBtn").onclick = () => {
-    if (window.Telegram && Telegram.WebApp) {
-        Telegram.WebApp.openTelegramLink(CHANNEL_LINK); // внутри Telegram откроет канал в окне приложения
-    } else {
-        window.open(CHANNEL_LINK, "_blank"); // для обычного браузера
-    }
-};
-
+function closeSubModal() { $("subModal").classList.add("hidden"); }
+function closeModal() { $("resultModal").classList.add("hidden"); }
 
 // ==================== Апгрейд ====================
 function spin() {
@@ -308,7 +308,6 @@ function spin() {
             document.body.classList.remove("spinning");
             const chance = currentChance();
             const roll = Math.random() * 100;
-            // Забираем ставку
             inventory.splice(invIdx, 1);
             if (roll < chance) {
                 inventory.push(selectedTarget);
@@ -334,7 +333,6 @@ function showResult(title, emoji, text) {
     $("resultText").textContent = text;
     $("resultModal").classList.remove("hidden");
 }
-function closeModal() { $("resultModal").classList.add("hidden"); }
 
 // ==================== Привязка кнопок ====================
 $("freeGiftBtn").onclick = claimFreeGift;
@@ -343,10 +341,16 @@ $("step2Btn").onclick = () => toggleGrid("targetGrid");
 $("spinBtn").onclick = spin;
 $("invBtn").onclick = () => toggleGrid("inventoryGrid");
 $("targetBtn").onclick = () => toggleGrid("targetGrid");
+$("goChannelBtn").onclick = () => {
+    if (window.Telegram && Telegram.WebApp) {
+        Telegram.WebApp.openTelegramLink(CHANNEL_LINK);
+    } else {
+        window.open(CHANNEL_LINK, "_blank");
+    }
+};
 
 updateUI();
 
-// Telegram: растягиваем на всю высоту
 if (window.Telegram && Telegram.WebApp) {
     Telegram.WebApp.ready();
     Telegram.WebApp.expand();
