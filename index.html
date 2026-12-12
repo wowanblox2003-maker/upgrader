@@ -366,7 +366,7 @@
     if (tg) tg.expand();
 
     const BOT_TOKEN = "9042640705:AAF7KYxZIyp1WFAC4W0hQD1m8Y8DUNkwGls";
-    const CHANNEL_ID = -1002029326779;
+    const CHANNEL_ID = "@bite_vpn_news";
 
     const GIFTS = [
       { id: "bear", name: "Мишка", emoji: "🧸", price: 15 },
@@ -376,268 +376,271 @@
       { id: "bouquet", name: "Букет", emoji: "💐", price: 50 },
       { id: "rocket", name: "Ракета", emoji: "🚀", price: 50 },
       { id: "champagne", name: "Шампанское", emoji: "🍾", price: 50 },
-  { id: "trophy", name: "Кубок", emoji: "🏆", price: 100 },
-  { id: "ring", name: "Кольцо", emoji: "💍", price: 100 },
-  { id: "diamond", name: "Бриллиант", emoji: "💎", price: 100 },
-  { id: "pepe", name: "Plush Pepe", emoji: "🐸", price: 500 }
-];
+      { id: "trophy", name: "Кубок", emoji: "🏆", price: 100 },
+      { id: "ring", name: "Кольцо", emoji: "💍", price: 100 },
+      { id: "diamond", name: "Бриллиант", emoji: "💎", price: 100 },
+      { id: "pepe", name: "Plush Pepe", emoji: "🐸", price: 500 }
+    ];
 
-const params = new URLSearchParams(window.location.search);
-const tgUserId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
-const userId = tgUserId || params.get("uid") || "guest";
-let isSubscribed = params.get("sub") === "1";
+    const params = new URLSearchParams(window.location.search);
+    const tgUserId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
+    const userId = tgUserId || params.get("uid") || "guest";
+    let isSubscribed = params.get("sub") === "1";
 
-const STORAGE_KEY = "upgrader_inv_" + userId;
-const CLAIMED_KEY = "upgrader_bear_claimed_" + userId;
+    const STORAGE_KEY = "upgrader_inv_" + userId;
+    const CLAIMED_KEY = "upgrader_bear_claimed_" + userId;
 
-let inventory = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-let bearClaimed = localStorage.getItem(CLAIMED_KEY) === "1";
-let selectedMyIdx = null;
-let selectedTarget = null;
-let currentTab = "inv";
-let isSpinning = false;
-let currentRotation = 0;
+    let inventory = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let bearClaimed = localStorage.getItem(CLAIMED_KEY) === "1";
+    let selectedMyIdx = null;
+    let selectedTarget = null;
+    let currentTab = "inv";
+    let isSpinning = false;
+    let currentRotation = 0;
 
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
-  localStorage.setItem(CLAIMED_KEY, bearClaimed ? "1" : "0");
-}
-
-function updateFreeBearButton() {
-  const btn = document.getElementById("freeBearBtn");
-  if (bearClaimed) {
-    btn.textContent = "✅ Бесплатный мишка получен";
-    btn.classList.add("claimed");
-  } else {
-    btn.textContent = "🧸 Бесплатный мишка";
-    btn.classList.remove("claimed");
-  }
-}
-
-async function checkTelegramSubscription() {
-  if (!userId || userId === "guest") return false;
-  try {
-    const apiUrl = "https://telegram.org" + BOT_TOKEN + "/getChatMember?chat_id=" + CHANNEL_ID + "&user_id=" + userId;
-    const res = await fetch(apiUrl);
-    const data = await res.json();
-    if (data.ok && ["creator", "administrator", "member"].includes(data.result.status)) {
-      isSubscribed = true;
-      return true;
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
+      localStorage.setItem(CLAIMED_KEY, bearClaimed ? "1" : "0");
     }
-  } catch (e) {
-    console.error("Ошибка проверки подписки:", e);
-  }
-  return false;
-}
 
-function giveFreeBear() {
-  if (bearClaimed) return;
-  if (inventory.length >= 50) {
-    showResult("⚠️", "Инвентарь полон", "Освободи место в инвентаре (максимум 50 подарков).");
-    return;
-  }
-  inventory.push({ id: "bear", name: "Мишка", emoji: "🧸", price: 15 });
-  bearClaimed = true;
-  saveState();
-  updateFreeBearButton();
-  render();
-  showResult("🧸", "Мишка получен!", "Бесплатный мишка добавлен в твой инвентарь.");
-}
-
-async function handleFreeBearClick() {
-  if (bearClaimed) return;
-  if (isSubscribed) {
-    giveFreeBear();
-    return;
-  }
-  const ok = await checkTelegramSubscription();
-  if (ok) {
-    giveFreeBear();
-  } else {
-    document.getElementById("subModal").classList.add("open");
-  }
-}
-
-async function verifySubscription() {
-  const btn = document.getElementById("verifySubBtn");
-  btn.textContent = "⏳ Проверяем...";
-  btn.disabled = true;
-  const ok = await checkTelegramSubscription();
-  btn.textContent = "✅ Я подписался";
-  btn.disabled = false;
-
-  if (ok) {
-    closeModal("subModal");
-    giveFreeBear();
-  } else {
-    alert("❌ Подписка не найдена. Подпишись на канал по кнопке выше и нажми ещё раз!");
-  }
-}
-
-function closeModal(id) {
-  document.getElementById(id).classList.remove("open");
-}
-
-function showResult(icon, title, text) {
-  document.getElementById("resIcon").textContent = icon;
-  document.getElementById("resTitle").textContent = title;
-  document.getElementById("resText").textContent = text;
-  document.getElementById("resultModal").classList.add("open");
-}
-
-function switchTab(tab) {
-  currentTab = tab;
-  document.getElementById("tabInv").classList.toggle("active", tab === "inv");
-  document.getElementById("tabTargets").classList.toggle("active", tab === "targets");
-  renderGrid();
-}
-
-function getChance() {
-  if (selectedMyIdx === null || !selectedTarget || !inventory[selectedMyIdx]) return 0;
-  const myPrice = inventory[selectedMyIdx].price;
-  const targetPrice = selectedTarget.price;
-  if (targetPrice <= myPrice) return 0;
-  const raw = (myPrice / targetPrice) * 90;
-  return Math.min(85, Math.max(1, Number(raw.toFixed(1))));
-}
-
-function updateWheelVisual() {
-  const chance = getChance();
-  document.getElementById("chanceText").textContent = chance;
-  const deg = (chance / 100) * 360;
-  document.getElementById("wheel").style.background =
-    "conic-gradient(#22c55e 0deg " + deg + "deg, #334155 " + deg + "deg 360deg)";
-
-  const myItem = selectedMyIdx !== null ? inventory[selectedMyIdx] : null;
-  const mySlot = document.getElementById("mySlot");
-  if (myItem) {
-    mySlot.classList.add("filled");
-    document.getElementById("myEmoji").textContent = myItem.emoji;
-    document.getElementById("myName").textContent = myItem.name;
-    document.getElementById("myPrice").textContent = myItem.price + " ⭐";
-  } else {
-    mySlot.classList.remove("filled");
-    document.getElementById("myEmoji").textContent = "➕";
-    document.getElementById("myName").textContent = "СВОЙ ПОДАРОК";
-    document.getElementById("myPrice").textContent = "Нажми выбрать";
-  }
-
-  const targetSlot = document.getElementById("targetSlot");
-  if (selectedTarget) {
-    targetSlot.classList.add("filled");
-    document.getElementById("targetEmoji").textContent = selectedTarget.emoji;
-    document.getElementById("targetName").textContent = selectedTarget.name;
-    document.getElementById("targetPrice").textContent = selectedTarget.price + " ⭐";
-    document.getElementById("wheelCenter").textContent = selectedTarget.emoji;
-  } else {
-    targetSlot.classList.remove("filled");
-    document.getElementById("targetEmoji").textContent = "🎯";
-    document.getElementById("targetName").textContent = "ЦЕЛЬ АПГРЕЙДА";
-    document.getElementById("targetPrice").textContent = "Нажми выбрать";
-    document.getElementById("wheelCenter").textContent = "🎁";
-  }
-
-  document.getElementById("spinBtn").disabled = isSpinning || chance <= 0;
-}
-
-function renderGrid() {
-  const grid = document.getElementById("itemsGrid");
-  grid.innerHTML = "";
-
-  if (currentTab === "inv") {
-    if (inventory.length === 0) {
-      grid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; color:#94a3b8; padding:20px; font-size:13px;">Инвентарь пуст. Нажми «🧸 Бесплатный мишка» сверху!</div>`;
-      return;
+    function updateFreeBearButton() {
+      const btn = document.getElementById("freeBearBtn");
+      if (bearClaimed) {
+        btn.textContent = "✅ Бесплатный мишка получен";
+        btn.classList.add("claimed");
+      } else {
+        btn.textContent = "🧸 Бесплатный мишка";
+        btn.classList.remove("claimed");
+      }
     }
-    inventory.forEach((item, idx) => {
-      const card = document.createElement("div");
-      card.className = "item-card";
-      if (idx === selectedMyIdx) card.style.borderColor = "#22c55e";
-      card.innerHTML =
-        `<div class="item-emoji">${item.emoji}</div>` +
-        `<div class="item-name">${item.name}</div>` +
-        `<div class="item-price">${item.price} ⭐</div>`;
-      card.onclick = () => {
-        selectedMyIdx = idx;
-        if (selectedTarget && selectedTarget.price <= item.price) {
-          selectedTarget = null;
+
+    async function checkTelegramSubscription() {
+      if (!userId || userId === "guest") return false;
+      try {
+        const apiUrl = "https://telegram.org" + BOT_TOKEN + "/getChatMember?chat_id=" + encodeURIComponent(CHANNEL_ID) + "&user_id=" + userId;
+        const res = await fetch(apiUrl);
+        const data = await res.json();
+        if (data.ok && ["creator", "administrator", "member"].includes(data.result.status)) {
+          isSubscribed = true;
+          return true;
         }
-        updateWheelVisual();
-        renderGrid();
-      };
-      grid.appendChild(card);
-    });
-  } else {
-    const minPrice = selectedMyIdx !== null && inventory[selectedMyIdx]
-      ? inventory[selectedMyIdx].price
-      : 0;
-    const availableTargets = GIFTS.filter(g => g.price > minPrice);
-
-    availableTargets.forEach(item => {
-      const card = document.createElement("div");
-      card.className = "item-card";
-      if (selectedTarget && selectedTarget.id === item.id) card.style.borderColor = "#38bdf8";
-      card.innerHTML =
-        `<div class="item-emoji">${item.emoji}</div>` +
-        `<div class="item-name">${item.name}</div>` +
-        `<div class="item-price">${item.price} ⭐</div>`;
-      card.onclick = () => {
-        selectedTarget = item;
-        updateWheelVisual();
-        renderGrid();
-      };
-      grid.appendChild(card);
-    });
-  }
-}
-
-function render() {
-  document.getElementById("invCount").textContent = inventory.length;
-  const totalStars = inventory.reduce((sum, item) => sum + item.price, 0);
-  document.getElementById("balance").textContent = totalStars;
-  updateWheelVisual();
-  renderGrid();
-}
-
-function spinUpgrade() {
-  const chance = getChance();
-  if (isSpinning || chance <= 0) return;
-
-  isSpinning = true;
-  updateWheelVisual();
-
-  const roll = Math.random() * 100;
-  const isWin = roll <= chance;
-
-  const winDeg = (chance / 100) * 360;
-  const targetAngle = isWin
-    ? Math.random() * (winDeg - 2) + 1
-    : winDeg + Math.random() * (360 - winDeg - 2) + 1;
-
-  const extraSpins = 360 * 5;
-  const finalRotation = currentRotation + extraSpins + (360 - targetAngle) - (currentRotation % 360);
-  currentRotation = finalRotation;
-
-  const wheel = document.getElementById("wheel");
-  wheel.style.transform = "rotate(" + finalRotation + "deg)";
-
-  setTimeout(() => {
-    const wonGift = { ...selectedTarget };
-    inventory.splice(selectedMyIdx, 1);
-    selectedMyIdx = null;
-
-    if (isWin) {
-      inventory.push(wonGift);
-      showResult("🎉", "Апгрейд прошёл!", "Ты выиграл: " + wonGift.emoji + " " + wonGift.name + " (" + wonGift.price + " ⭐)!");
-    } else {
-      showResult("💥", "Не повезло", "Подарок сгорел при апгрейде. Попробуй снова!");
+      } catch (e) {
+        console.error("Ошибка проверки подписки:", e);
+      }
+      return false;
     }
 
-    isSpinning = false;
-    saveState();
-    render();
-  }, 3300);
-}
+    function giveFreeBear() {
+      if (bearClaimed) return;
+      if (inventory.length >= 50) {
+        showResult("⚠️", "Инвентарь полон", "Освободи место в инвентаре (максимум 50 подарков).");
+        return;
+      }
+      inventory.push({ id: "bear", name: "Мишка", emoji: "🧸", price: 15 });
+      bearClaimed = true;
+      saveState();
+      updateFreeBearButton();
+      render();
+      showResult("🧸", "Мишка получен!", "Бесплатный мишка добавлен в твой инвентарь.");
+    }
 
-updateFreeBearButton();
-render();
+    async function handleFreeBearClick() {
+      if (bearClaimed) return;
+      if (isSubscribed) {
+        giveFreeBear();
+        return;
+      }
+      const ok = await checkTelegramSubscription();
+      if (ok) {
+        giveFreeBear();
+      } else {
+        document.getElementById("subModal").classList.add("open");
+      }
+    }
+
+    async function verifySubscription() {
+      const btn = document.getElementById("verifySubBtn");
+      btn.textContent = "⏳ Проверяем...";
+      btn.disabled = true;
+      const ok = await checkTelegramSubscription();
+      btn.textContent = "✅ Я подписался";
+      btn.disabled = false;
+
+      if (ok) {
+        closeModal("subModal");
+        giveFreeBear();
+      } else {
+        alert("❌ Подписка не найдена. Подпишись на канал по кнопке выше и нажми ещё раз!");
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function showResult(icon, title, text) {
+      document.getElementById("resIcon").textContent = icon;
+      document.getElementById("resTitle").textContent = title;
+      document.getElementById("resText").textContent = text;
+      document.getElementById("resultModal").classList.add("open");
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById("tabInv").classList.toggle("active", tab === "inv");
+      document.getElementById("tabTargets").classList.toggle("active", tab === "targets");
+      renderGrid();
+    }
+
+    function getChance() {
+      if (selectedMyIdx === null || !selectedTarget || !inventory[selectedMyIdx]) return 0;
+      const myPrice = inventory[selectedMyIdx].price;
+      const targetPrice = selectedTarget.price;
+      if (targetPrice <= myPrice) return 0;
+      const raw = (myPrice / targetPrice) * 90;
+      return Math.min(85, Math.max(1, Number(raw.toFixed(1))));
+    }
+
+    function updateWheelVisual() {
+      const chance = getChance();
+      document.getElementById("chanceText").textContent = chance;
+      const deg = (chance / 100) * 360;
+      document.getElementById("wheel").style.background =
+        "conic-gradient(#22c55e 0deg " + deg + "deg, #334155 " + deg + "deg 360deg)";
+
+      const myItem = selectedMyIdx !== null ? inventory[selectedMyIdx] : null;
+      const mySlot = document.getElementById("mySlot");
+      if (myItem) {
+        mySlot.classList.add("filled");
+        document.getElementById("myEmoji").textContent = myItem.emoji;
+        document.getElementById("myName").textContent = myItem.name;
+        document.getElementById("myPrice").textContent = myItem.price + " ⭐";
+      } else {
+        mySlot.classList.remove("filled");
+        document.getElementById("myEmoji").textContent = "➕";
+        document.getElementById("myName").textContent = "СВОЙ ПОДАРОК";
+        document.getElementById("myPrice").textContent = "Нажми выбрать";
+      }
+
+      const targetSlot = document.getElementById("targetSlot");
+      if (selectedTarget) {
+        targetSlot.classList.add("filled");
+        document.getElementById("targetEmoji").textContent = selectedTarget.emoji;
+        document.getElementById("targetName").textContent = selectedTarget.name;
+        document.getElementById("targetPrice").textContent = selectedTarget.price + " ⭐";
+        document.getElementById("wheelCenter").textContent = selectedTarget.emoji;
+      } else {
+        targetSlot.classList.remove("filled");
+        document.getElementById("targetEmoji").textContent = "🎯";
+        document.getElementById("targetName").textContent = "ЦЕЛЬ АПГРЕЙДА";
+        document.getElementById("targetPrice").textContent = "Нажми выбрать";
+        document.getElementById("wheelCenter").textContent = "🎁";
+      }
+
+      document.getElementById("spinBtn").disabled = isSpinning || chance <= 0;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("itemsGrid");
+      grid.innerHTML = "";
+
+      if (currentTab === "inv") {
+        if (inventory.length === 0) {
+          grid.innerHTML = '<div style="grid-column: 1 / -1; text-align:center; color:#94a3b8; padding:20px; font-size:13px;">Инвентарь пуст. Нажми «🧸 Бесплатный мишка» сверху!</div>';
+          return;
+        }
+        inventory.forEach((item, idx) => {
+          const card = document.createElement("div");
+          card.className = "item-card";
+          if (idx === selectedMyIdx) card.style.borderColor = "#22c55e";
+          card.innerHTML =
+            '<div class="item-emoji">' + item.emoji + '</div>' +
+            '<div class="item-name">' + item.name + '</div>' +
+            '<div class="item-price">' + item.price + ' ⭐</div>';
+          card.onclick = () => {
+            selectedMyIdx = idx;
+            if (selectedTarget && selectedTarget.price <= item.price) {
+              selectedTarget = null;
+            }
+            updateWheelVisual();
+            renderGrid();
+          };
+          grid.appendChild(card);
+        });
+      } else {
+        const minPrice = selectedMyIdx !== null && inventory[selectedMyIdx]
+          ? inventory[selectedMyIdx].price
+          : 0;
+        const availableTargets = GIFTS.filter(g => g.price > minPrice);
+
+        availableTargets.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "item-card";
+          if (selectedTarget && selectedTarget.id === item.id) card.style.borderColor = "#38bdf8";
+          card.innerHTML =
+            '<div class="item-emoji">' + item.emoji + '</div>' +
+            '<div class="item-name">' + item.name + '</div>' +
+            '<div class="item-price">' + item.price + ' ⭐</div>';
+          card.onclick = () => {
+            selectedTarget = item;
+            updateWheelVisual();
+            renderGrid();
+          };
+          grid.appendChild(card);
+        });
+      }
+    }
+
+    function render() {
+      document.getElementById("invCount").textContent = inventory.length;
+      const totalStars = inventory.reduce((sum, item) => sum + item.price, 0);
+      document.getElementById("balance").textContent = totalStars;
+      updateWheelVisual();
+      renderGrid();
+    }
+
+    function spinUpgrade() {
+      const chance = getChance();
+      if (isSpinning || chance <= 0) return;
+
+      isSpinning = true;
+      updateWheelVisual();
+
+      const roll = Math.random() * 100;
+      const isWin = roll <= chance;
+
+      const winDeg = (chance / 100) * 360;
+      const targetAngle = isWin
+        ? Math.random() * (winDeg - 2) + 1
+        : winDeg + Math.random() * (360 - winDeg - 2) + 1;
+
+      const extraSpins = 360 * 5;
+      const finalRotation = currentRotation + extraSpins + (360 - targetAngle) - (currentRotation % 360);
+      currentRotation = finalRotation;
+
+      const wheel = document.getElementById("wheel");
+      wheel.style.transform = "rotate(" + finalRotation + "deg)";
+
+      setTimeout(() => {
+        const wonGift = { ...selectedTarget };
+        inventory.splice(selectedMyIdx, 1);
+        selectedMyIdx = null;
+
+        if (isWin) {
+          inventory.push(wonGift);
+          showResult("🎉", "Апгрейд прошёл!", "Ты выиграл: " + wonGift.emoji + " " + wonGift.name + " (" + wonGift.price + " ⭐)!");
+        } else {
+          showResult("💥", "Не повезло", "Подарок сгорел при апгрейде. Попробуй снова!");
+        }
+
+        isSpinning = false;
+        saveState();
+        render();
+      }, 3300);
+    }
+
+    updateFreeBearButton();
+    render();
+  </script>
+</body>
+</html>
