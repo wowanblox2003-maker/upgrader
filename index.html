@@ -14,55 +14,243 @@
             --lose: #ef4444;
             --text: #f8fafc;
         }
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-        body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; display: flex; flex-direction: column; align-items: center; }
-
-        .header { width: 100%; display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 10px 14px; border-radius: 14px; margin-bottom: 12px; }
-        .balance { font-weight: bold; color: #facc15; font-size: 16px; }
-        .free-btn { background: #3b82f6; border: none; color: white; padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; }
-        .free-btn:active { transform: scale(0.95); }
-
-        /* Колесо */
-        .wheel-box { position: relative; width: 200px; height: 200px; margin: 6px 0 14px; display: flex; align-items: center; justify-content: center; }
-        .pointer { position: absolute; top: -10px; z-index: 10; width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 20px solid #facc15; }
-        .wheel { width: 100%; height: 100%; border-radius: 50%; border: 6px solid var(--card); transition: transform 3.5s cubic-bezier(0.15, 0.85, 0.2, 1); background: conic-gradient(var(--win) 0deg, #334155 0deg); }
-        .wheel-center { position: absolute; width: 120px; height: 120px; background: var(--bg); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 4px solid var(--card); }
-        .chance-val { font-size: 22px; font-weight: 800; color: var(--accent); }
-        .status-text { font-size: 11px; color: #94a3b8; margin-top: 2px; padding: 0 4px; }
-
-        /* Слоты-кнопки */
-        .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-bottom: 12px; }
-        .slot-btn { background: var(--card); border-radius: 14px; padding: 10px; text-align: center; border: 2px solid #334155; min-height: 92px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; color: var(--text); }
-        .slot-btn.active { border-color: var(--accent); background: #1e2d45; }
-        .slot-emoji { font-size: 30px; }
-        .slot-name { font-size: 12px; margin-top: 4px; font-weight: 600; }
-        .slot-price { font-size: 11px; color: #facc15; }
-
-        .spin-btn { width: 100%; padding: 14px; border-radius: 14px; border: none; background: linear-gradient(135deg, #22c55e, #16a34a); color: white; font-size: 16px; font-weight: 800; cursor: pointer; margin-bottom: 14px; }
-        .spin-btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
-
-        /* Вкладки переключения (Инвентарь / Выбор цели) */
-        .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-bottom: 12px; }
-        .tab-btn { padding: 12px; border-radius: 12px; border: 2px solid #334155; background: var(--card); color: #94a3b8; font-weight: 700; font-size: 14px; cursor: pointer; }
-        .tab-btn.active-tab { border-color: var(--accent); background: #0284c7; color: white; }
-
-        /* Сетка предметов с явными кнопками */
-        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; margin-bottom: 20px; }
-        .item-card { background: var(--card); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; align-items: center; border: 2px solid transparent; }
-        .item-card.selected { border-color: var(--accent); background: #26354d; }
-        .item-emoji { font-size: 32px; }
-        .item-name { font-size: 13px; font-weight: 600; margin-top: 4px; }
-        .item-price { font-size: 12px; color: #facc15; font-weight: bold; margin-bottom: 8px; }
-        
-        .select-action-btn { width: 100%; padding: 8px; border-radius: 8px; border: none; background: #3b82f6; color: white; font-weight: 700; font-size: 13px; cursor: pointer; }
-        .select-action-btn.chosen { background: #22c55e; }
-        .select-action-btn:active { transform: scale(0.96); }
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card);
+            padding: 10px 14px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+        }
+        .balance {
+            font-weight: bold;
+            color: #facc15;
+            font-size: 15px;
+        }
+        .inv-count {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+        .free-btn {
+            background: #3b82f6;
+            border: none;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .free-btn:active {
+            transform: scale(0.95);
+        }
+        .wheel-box {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 6px 0 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .pointer {
+            position: absolute;
+            top: -10px;
+            z-index: 10;
+            width: 0;
+            height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 20px solid #facc15;
+        }
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 6px solid var(--card);
+            transition: transform 3.5s cubic-bezier(0.15, 0.85, 0.2, 1);
+            background: conic-gradient(var(--win) 0deg, #334155 0deg);
+        }
+        .wheel-center {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            background: var(--bg);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border: 4px solid var(--card);
+        }
+        .chance-val {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+        .status-text {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 2px;
+            padding: 0 4px;
+        }
+        .slots {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+        .slot-btn {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 10px;
+            text-align: center;
+            border: 2px solid #334155;
+            min-height: 92px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            color: var(--text);
+        }
+        .slot-btn.active {
+            border-color: var(--accent);
+            background: #1e2d45;
+        }
+        .slot-emoji {
+            font-size: 30px;
+        }
+        .slot-name {
+            font-size: 12px;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+        .slot-price {
+            font-size: 11px;
+            color: #facc15;
+        }
+        .spin-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-bottom: 14px;
+        }
+        .spin-btn:disabled {
+            background: #334155;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+        .tab-btn {
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #334155;
+            background: var(--card);
+            color: #94a3b8;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .tab-btn.active-tab {
+            border-color: var(--accent);
+            background: #0284c7;
+            color: white;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        .item-card {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 2px solid transparent;
+        }
+        .item-card.selected {
+            border-color: var(--accent);
+            background: #26354d;
+        }
+        .item-card.pepe-card {
+            border-color: #22c55e;
+            background: linear-gradient(180deg, #1e293b 0%, #143626 100%);
+        }
+        .item-emoji {
+            font-size: 32px;
+        }
+        .item-name {
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 4px;
+            text-align: center;
+        }
+        .item-price {
+            font-size: 12px;
+            color: #facc15;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .select-action-btn {
+            width: 100%;
+            padding: 8px;
+            border-radius: 8px;
+            border: none;
+            background: #3b82f6;
+            color: white;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .select-action-btn.chosen {
+            background: #22c55e;
+        }
+        .select-action-btn:active {
+            transform: scale(0.96);
+        }
     </style>
 </head>
 <body>
 
     <div class="header">
-        <div class="balance" id="totalValue">Баланс: 0 ⭐️</div>
+        <div>
+            <div class="balance" id="totalValue">Баланс: 0 ⭐️</div>
+            <div class="inv-count" id="invCount">Мест: 0 / 50</div>
+        </div>
         <button type="button" class="free-btn" id="freeBtn">+ 🧸 Бесплатно</button>
     </div>
 
@@ -75,19 +263,17 @@
         </div>
     </div>
 
-    <!-- Два слота, нажатие на которые тоже открывает нужный раздел -->
     <div class="slots">
         <button type="button" class="slot-btn" id="srcSlot">
-            <span style="color:#94a3b8; font-size:12px;">1. Нажми выбрать<br>СВОЙ ПОДАРОК</span>
+            <span style="color:#94a3b8; font-size:12px;">1. Нажми выбрать<br><b>СВОЙ ПОДАРОК</b></span>
         </button>
         <button type="button" class="slot-btn" id="tgtSlot">
-            <span style="color:#94a3b8; font-size:12px;">2. Нажми выбрать<br>ЦЕЛЬ АПГРЕЙДА</span>
+            <span style="color:#94a3b8; font-size:12px;">2. Нажми выбрать<br><b>ЦЕЛЬ АПГРЕЙДА</b></span>
         </button>
     </div>
 
     <button type="button" class="spin-btn" id="spinBtn" disabled>КРУТИТЬ АПГРЕЙД</button>
 
-    <!-- Большие кнопки переключения между Инвентарем и Выбором цели -->
     <div class="tabs">
         <button type="button" class="tab-btn active-tab" id="tabInv">🎒 Мой инвентарь</button>
         <button type="button" class="tab-btn" id="tabTarget">🎯 Выбор цели</button>
@@ -97,8 +283,13 @@
 
 <script>
     const tg = window.Telegram ? window.Telegram.WebApp : null;
-    if (tg) tg.expand();
+    if (tg) {
+        tg.expand();
+    }
 
+    const MAX_INVENTORY = 50;
+
+    // 30 подарков Telegram (от базовых до редких коллекционных и Пепе)
     const ALL_GIFTS = [
         { id: 1, name: "Мишка", price: 15, emoji: "🧸" },
         { id: 2, name: "Сердечко", price: 15, emoji: "💝" },
@@ -111,18 +302,36 @@
         { id: 9, name: "Кубок", price: 100, emoji: "🏆" },
         { id: 10, name: "Кольцо", price: 100, emoji: "💍" },
         { id: 11, name: "Алмаз", price: 100, emoji: "💎" },
-        { id: 12, name: "Корона", price: 250, emoji: "👑" },
-        { id: 13, name: "Единорог", price: 500, emoji: "🦄" },
-        { id: 14, name: "Шар судьбы", price: 1000, emoji: "🔮" }
+        { id: 12, name: "Леденец", price: 150, emoji: "🍭" },
+        { id: 13, name: "Пряник", price: 150, emoji: "🍪" },
+        { id: 14, name: "Хлопушка", price: 200, emoji: "🎉" },
+        { id: 15, name: "Корона", price: 250, emoji: "👑" },
+        { id: 16, name: "Тыква", price: 300, emoji: "🎃" },
+        { id: 17, name: "Ведьмина шляпа", price: 350, emoji: "🧙‍♀️" },
+        { id: 18, name: "Котёл зелий", price: 400, emoji: "🧪" },
+        { id: 19, name: "Единорог", price: 500, emoji: "🦄" },
+        { id: 20, name: "Хрустальный шар", price: 750, emoji: "🔮" },
+        { id: 21, name: "Лягушонок Пепе (Мини)", price: 1000, emoji: "🐸", isPepe: true },
+        { id: 22, name: "Электрический череп", price: 1250, emoji: "💀" },
+        { id: 23, name: "Звездный блокнот", price: 1500, emoji: "📓" },
+        { id: 24, name: "Винтажная сигара", price: 2000, emoji: "🚬" },
+        { id: 25, name: "Поцелуй-бомба", price: 2500, emoji: "💋" },
+        { id: 26, name: "Мешок лута", price: 3500, emoji: "💰" },
+        { id: 27, name: "Драгоценный персик", price: 5000, emoji: "🍑" },
+        { id: 28, name: "Кепка Дурова", price: 7500, emoji: "🧢" },
+        { id: 29, name: "Plush Pepe (Пепе)", price: 10000, emoji: "🐸", isPepe: true },
+        { id: 30, name: "Golden Pepe (Король)", price: 25000, emoji: "🐸👑", isPepe: true }
     ];
 
-    let inventory = [ALL_GIFTS[0], ALL_GIFTS[2]];
+    let inventory = [ALL_GIFTS[0], ALL_GIFTS[2], ALL_GIFTS[4]];
     try {
-        const saved = localStorage.getItem("tg_gifts_inv_v2");
-        if (saved) inventory = JSON.parse(saved);
+        const saved = localStorage.getItem("tg_gifts_inv_v3");
+        if (saved) {
+            inventory = JSON.parse(saved);
+        }
     } catch (e) {}
 
-    let activeTab = "inv"; // "inv" или "target"
+    let activeTab = "inv";
     let selectedSrcIndex = null;
     let selectedTarget = null;
     let isSpinning = false;
@@ -130,7 +339,7 @@
 
     function saveInv() {
         try {
-            localStorage.setItem("tg_gifts_inv_v2", JSON.stringify(inventory));
+            localStorage.setItem("tg_gifts_inv_v3", JSON.stringify(inventory));
         } catch (e) {}
     }
 
@@ -149,19 +358,23 @@
     }
 
     function render() {
-        const total = inventory.reduce((sum, item) => sum + item.price, 0);
+        const total = inventory.reduce(function(sum, item) {
+            return sum + item.price;
+        }, 0);
         document.getElementById("totalValue").innerText = "Баланс: " + total + " ⭐️";
+        document.getElementById("invCount").innerText = "Инвентарь: " + inventory.length + " / " + MAX_INVENTORY;
 
-        // Подсветка вкладок
         document.getElementById("tabInv").className = "tab-btn" + (activeTab === "inv" ? " active-tab" : "");
         document.getElementById("tabTarget").className = "tab-btn" + (activeTab === "target" ? " active-tab" : "");
 
-        // Слоты
         const srcSlot = document.getElementById("srcSlot");
         if (selectedSrcIndex !== null && inventory[selectedSrcIndex]) {
             const s = inventory[selectedSrcIndex];
             srcSlot.className = "slot-btn active";
-            srcSlot.innerHTML = "<div class='slot-emoji'>" + s.emoji + "</div><div class='slot-name'>" + s.name + "</div><div class='slot-price'>" + s.price + " ⭐️</div>";
+            srcSlot.innerHTML =
+                "<div class='slot-emoji'>" + s.emoji + "</div>" +
+                "<div class='slot-name'>" + s.name + "</div>" +
+                "<div class='slot-price'>" + s.price + " ⭐️</div>";
         } else {
             srcSlot.className = "slot-btn";
             srcSlot.innerHTML = "<span style='color:#94a3b8; font-size:12px;'>1. Нажми выбрать<br><b>СВОЙ ПОДАРОК</b></span>";
@@ -170,13 +383,15 @@
         const tgtSlot = document.getElementById("tgtSlot");
         if (selectedTarget) {
             tgtSlot.className = "slot-btn active";
-            tgtSlot.innerHTML = "<div class='slot-emoji'>" + selectedTarget.emoji + "</div><div class='slot-name'>" + selectedTarget.name + "</div><div class='slot-price'>" + selectedTarget.price + " ⭐️</div>";
+            tgtSlot.innerHTML =
+                "<div class='slot-emoji'>" + selectedTarget.emoji + "</div>" +
+                "<div class='slot-name'>" + selectedTarget.name + "</div>" +
+                "<div class='slot-price'>" + selectedTarget.price + " ⭐️</div>";
         } else {
             tgtSlot.className = "slot-btn";
             tgtSlot.innerHTML = "<span style='color:#94a3b8; font-size:12px;'>2. Нажми выбрать<br><b>ЦЕЛЬ АПГРЕЙДА</b></span>";
         }
 
-        // Отрисовка списка по активной вкладке
         const grid = document.getElementById("itemsGrid");
         grid.innerHTML = "";
 
@@ -184,10 +399,10 @@
             if (inventory.length === 0) {
                 grid.innerHTML = "<div style='grid-column: span 2; text-align:center; color:#94a3b8; padding:20px;'>Инвентарь пуст! Нажми «+ 🧸 Бесплатно» сверху.</div>";
             }
-            inventory.forEach((item, idx) => {
+            inventory.forEach(function(item, idx) {
                 const isChosen = (selectedSrcIndex === idx);
                 const card = document.createElement("div");
-                card.className = "item-card" + (isChosen ? " selected" : "");
+                card.className = "item-card" + (item.isPepe ? " pepe-card" : "") + (isChosen ? " selected" : "");
                 card.innerHTML =
                     "<div class='item-emoji'>" + item.emoji + "</div>" +
                     "<div class='item-name'>" + item.name + "</div>" +
@@ -203,7 +418,6 @@
                     if (selectedTarget && selectedTarget.price <= item.price) {
                         selectedTarget = null;
                     }
-                    // Автоматически переключаем на вкладку выбора цели для удобства
                     activeTab = "target";
                     render();
                 };
@@ -213,12 +427,14 @@
             });
         } else {
             const minPrice = (selectedSrcIndex !== null && inventory[selectedSrcIndex]) ? inventory[selectedSrcIndex].price : 0;
-            const availableTargets = ALL_GIFTS.filter(g => g.price > minPrice);
+            const availableTargets = ALL_GIFTS.filter(function(g) {
+                return g.price > minPrice;
+            });
 
-            availableTargets.forEach(gift => {
+            availableTargets.forEach(function(gift) {
                 const isChosen = (selectedTarget && selectedTarget.id === gift.id);
                 const card = document.createElement("div");
-                card.className = "item-card" + (isChosen ? " selected" : "");
+                card.className = "item-card" + (gift.isPepe ? " pepe-card" : "") + (isChosen ? " selected" : "");
                 card.innerHTML =
                     "<div class='item-emoji'>" + gift.emoji + "</div>" +
                     "<div class='item-name'>" + gift.name + "</div>" +
@@ -244,7 +460,6 @@
             });
         }
 
-        // Колесо
         const chance = getChance();
         document.getElementById("chanceDisplay").innerText = chance + "%";
         const deg = (chance / 100) * 360;
@@ -256,16 +471,23 @@
         document.getElementById("spinBtn").disabled = (chance <= 0 || isSpinning);
     }
 
-    // Привязка кнопок
-    document.getElementById("tabInv").onclick = () => switchTab("inv");
-    document.getElementById("tabTarget").onclick = () => switchTab("target");
-    document.getElementById("srcSlot").onclick = () => switchTab("inv");
-    document.getElementById("tgtSlot").onclick = () => switchTab("target");
+    document.getElementById("tabInv").onclick = function() {
+        switchTab("inv");
+    };
+    document.getElementById("tabTarget").onclick = function() {
+        switchTab("target");
+    };
+    document.getElementById("srcSlot").onclick = function() {
+        switchTab("inv");
+    };
+    document.getElementById("tgtSlot").onclick = function() {
+        switchTab("target");
+    };
 
     document.getElementById("freeBtn").onclick = function() {
         if (isSpinning) return;
-        if (inventory.length >= 12) {
-            alert("Максимум 12 подарков в инвентаре!");
+        if (inventory.length >= MAX_INVENTORY) {
+            alert("Максимум " + MAX_INVENTORY + " подарков в инвентаре!");
             return;
         }
         inventory.push(ALL_GIFTS[0]);
@@ -296,10 +518,14 @@
             if (isWin) {
                 inventory.push(selectedTarget);
                 document.getElementById("statusText").innerText = "🎉 ПОБЕДА!";
-                if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+                if (tg && tg.HapticFeedback) {
+                    tg.HapticFeedback.notificationOccurred("success");
+                }
             } else {
                 document.getElementById("statusText").innerText = "💥 СГОРЕЛО";
-                if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+                if (tg && tg.HapticFeedback) {
+                    tg.HapticFeedback.notificationOccurred("error");
+                }
             }
             saveInv();
             selectedSrcIndex = null;
