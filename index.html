@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Telegram Gifts Upgrader</title>
-  <script src="https://telegram.org"></script>
+<script src="https://telegram.org"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -417,7 +417,7 @@
     async function checkTelegramSubscription() {
       if (!userId || userId === "guest") return false;
       try {
-        const apiUrl = "https://telegram.org" + BOT_TOKEN + "/getChatMember?chat_id=" + encodeURIComponent(CHANNEL_ID) + "&user_id=" + userId;
+      const apiUrl = "https://telegram.org" + BOT_TOKEN + "/getChatMember?chat_id=" + encodeURIComponent(CHANNEL_ID) + "&user_id=" + userId;
         const res = await fetch(apiUrl);
         const data = await res.json();
         if (data.ok && ["creator", "administrator", "member"].includes(data.result.status)) {
