@@ -49,7 +49,7 @@
     .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-free { background: linear-gradient(135deg, #43cea2, #185a9d); }
-    .btn-step { background: rgba(255,255,255,0.12); text-align: left; white-space: pre-line; }
+    .btn-step { background: rgba(255,255,255,0.12); text-align: left; }
     .btn-step.active { background: linear-gradient(135deg, #7f00ff, #e100ff); }
     .btn-spin {
         background: linear-gradient(135deg, #f5af19, #f12711);
@@ -130,12 +130,10 @@
 
 <div class="section-title">Выбери подарок</div>
 
-<button class="btn btn-step" id="step1Btn">1. Нажми выбрать
-СВОЙ ПОДАРОК</button>
+<button class="btn btn-step" id="step1Btn">1. Нажми выбрать<br>СВОЙ ПОДАРОК</button>
 <div class="grid hidden" id="inventoryGrid"></div>
 
-<button class="btn btn-step" id="step2Btn">2. Нажми выбрать
-ЦЕЛЬ АПГРЕЙДА</button>
+<button class="btn btn-step" id="step2Btn">2. Нажми выбрать<br>ЦЕЛЬ АПГРЕЙДА</button>
 <div class="grid hidden" id="targetGrid"></div>
 
 <button class="btn btn-spin" id="spinBtn" disabled>КРУТИТЬ АПГРЕЙД</button>
@@ -143,7 +141,6 @@
 <button class="btn btn-secondary" id="invBtn">🎒 Мой инвентарь</button>
 <button class="btn btn-secondary" id="targetBtn">🎯 Выбор цели</button>
 
-<!-- Модалка результата -->
 <div class="modal hidden" id="resultModal">
     <div class="modal-content">
         <h2 id="resultTitle"></h2>
@@ -153,7 +150,6 @@
     </div>
 </div>
 
-<!-- Модалка подписки -->
 <div class="modal hidden" id="subModal">
     <div class="modal-content">
         <h2>🔒 Подарок за подписку</h2>
@@ -165,15 +161,12 @@
 </div>
 
 <script>
-// ==================== Проверка подписки ====================
-// Бот открывает Mini App со ссылкой ?uid=...&free=1, если человек подписан.
 const params = new URLSearchParams(window.location.search);
 const FREE_GIFT_ALLOWED = params.get("free") === "1";
 const USER_ID = params.get("uid") || "guest";
 const FREE_KEY = "freeGiftUsed_" + USER_ID;
 const CHANNEL_LINK = "https://t.me/+a6GwC8bqs-RlMzYy";
 
-// ==================== Каталог подарков ====================
 const GIFTS = [
     { name: "🧸 Медведь",    emoji: "🧸", price: 15 },
     { name: "🌹 Роза",       emoji: "🌹", price: 25 },
@@ -186,7 +179,6 @@ const GIFTS = [
     { name: "🌟 Звезда",     emoji: "🌟", price: 5000 },
 ];
 
-// ==================== Состояние ====================
 let balance = parseInt(localStorage.getItem("balance_" + USER_ID) || "0");
 let inventory = JSON.parse(localStorage.getItem("inv_" + USER_ID) || "[]");
 let selectedMine = null;
@@ -262,8 +254,7 @@ function toggleGrid(gridId) {
     }
 }
 
-// ==================== Бесплатный подарок за подписку ====================
-const FREE_GIFTS = [0, 1, 2]; // 🧸 Медведь, 🌹 Роза, 🍰 Торт
+const FREE_GIFTS = [0, 1, 2];
 
 function claimFreeGift() {
     if (!FREE_GIFT_ALLOWED) {
@@ -285,7 +276,6 @@ function claimFreeGift() {
 function closeSubModal() { $("subModal").classList.add("hidden"); }
 function closeModal() { $("resultModal").classList.add("hidden"); }
 
-// ==================== Апгрейд ====================
 function spin() {
     if (spinning || selectedMine === null || selectedTarget === null) return;
     const invIdx = inventory.indexOf(selectedMine);
@@ -334,7 +324,6 @@ function showResult(title, emoji, text) {
     $("resultModal").classList.remove("hidden");
 }
 
-// ==================== Привязка кнопок ====================
 $("freeGiftBtn").onclick = claimFreeGift;
 $("step1Btn").onclick = () => toggleGrid("inventoryGrid");
 $("step2Btn").onclick = () => toggleGrid("targetGrid");
