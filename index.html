@@ -206,7 +206,7 @@
       <div style="font-size: 36px;">🔒</div>
       <h3 style="margin: 8px 0;">Подарок за подписку</h3>
       <p style="font-size: 13px; color: var(--muted);">Бесплатного мишку выдают только подписчикам канала <b>@BITE_VPN_NEWS</b>.</p>
-      <a class="modal-btn btn-primary" href="https://t.me" target="_blank">📢 Подписаться на канал</a>
+      <button class="modal-btn btn-primary" onclick="openChannelLink()">📢 Подписаться на канал</button>
       <button class="modal-btn btn-green" onclick="confirmSubManual()">✅ Я подписался</button>
       <button class="modal-btn btn-gray" onclick="closeModal('subModal')">Позже</button>
     </div>
@@ -223,11 +223,13 @@
   </div>
 
   <script>
+    
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg) {
   tg.ready();
   tg.expand();
 }
+
 
 const GIFTS = [
   { code: "bear", name: "Плюшевый мишка", emoji: "🧸", price: 15 },
@@ -249,7 +251,6 @@ const GIFTS = [
 const urlParams = new URLSearchParams(window.location.search);
 let isSub = urlParams.get("sub") === "1";
 
-// Жёсткая проверка прав администратора строго только для @dobadab
 function isAdminDobadab() {
   const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
   const tgUsername = tgUser && tgUser.username ? tgUser.username.toLowerCase() : "";
@@ -257,6 +258,16 @@ function isAdminDobadab() {
     return tgUsername === "dobadab";
   }
   return urlParams.get("admin") === "1";
+}
+
+function openChannelLink() {
+  const channelName = "BITE_VPN_NEWS";
+  const channelUrl = "https://" + "t.me/" + channelName;
+  if (tg && typeof tg.openTelegramLink === "function") {
+    tg.openTelegramLink(channelUrl);
+  } else {
+    window.open(channelUrl, "_blank");
+  }
 }
 
 let state = JSON.parse(localStorage.getItem("upgrader_state_v1") || "null") || {
@@ -277,11 +288,8 @@ function saveState() {
 function updateUI() {
   document.getElementById("balanceVal").textContent = state.balance;
   document.getElementById("slotsVal").textContent = state.inventory.length;
-
-  // Показываем вкладку Админа только если это @dobadab
   document.getElementById("tabAdmin").style.display = isAdminDobadab() ? "block" : "none";
 
-  // Отрисовка выбранного своего предмета
   const myItem = selectedMyIdx !== null ? state.inventory[selectedMyIdx] : null;
   const mySlot = document.getElementById("mySlot");
   if (myItem) {
@@ -296,7 +304,6 @@ function updateUI() {
     document.getElementById("mySlotPrice").textContent = "";
   }
 
-  // Отрисовка выбранной цели
   const targetItem = GIFTS.find(g => g.code === selectedTargetCode) || null;
   const targetSlot = document.getElementById("targetSlot");
   if (targetItem) {
@@ -311,14 +318,13 @@ function updateUI() {
     document.getElementById("targetSlotPrice").textContent = "";
   }
 
-  // Расчёт шанса
   let chance = 0;
   if (myItem && targetItem && targetItem.price > myItem.price) {
     chance = Math.min(80, Math.max(1, Number(((myItem.price / targetItem.price) * 85).toFixed(1))));
   }
   document.getElementById("chanceText").textContent = chance + "%";
   document.getElementById("wheelRing").style.background =
-    `conic-gradient(var(--green) ${chance * 3.6}deg, #2a2f45 ${chance * 3.6}deg)`;
+    "conic-gradient(var(--green) " + (chance * 3.6) + "deg, #2a2f45 " + (chance * 3.6) + "deg)";
 
   document.getElementById("spinBtn").disabled = !(chance > 0 && !isSpinning);
 
@@ -333,21 +339,20 @@ function renderInventory() {
   const grid = document.getElementById("invGrid");
   grid.innerHTML = "";
   if (state.inventory.length === 0) {
-    grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; color:var(--muted); font-size:13px; padding:16px;">Инвентарь пуст. Заберите бесплатного мишку!</div>`;
+    grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:var(--muted); font-size:13px; padding:16px;">Инвентарь пуст. Заберите бесплатного мишку!</div>';
     return;
   }
   state.inventory.forEach((item, idx) => {
     const div = document.createElement("div");
     div.className = "gift-item";
     div.style.borderColor = selectedMyIdx === idx ? "var(--accent)" : "#353b57";
-    div.innerHTML = `
-      <div onclick="selectMyItem(${idx})">
-        <div class="gift-emoji">${item.emoji}</div>
-        <div class="gift-name">${item.name}</div>
-        <div class="gift-cost">${item.price} ⭐</div>
-      </div>
-      <button class="sell-btn" onclick="sellItem(${idx})">Продать за ${item.price} ⭐</button>
-    `;
+    div.innerHTML =
+      '<div onclick="selectMyItem(' + idx + ')">' +
+        '<div class="gift-emoji">' + item.emoji + '</div>' +
+        '<div class="gift-name">' + item.name + '</div>' +
+        '<div class="gift-cost">' + item.price + ' ⭐</div>' +
+      '</div>' +
+      '<button class="sell-btn" onclick="sellItem(' + idx + ')">Продать за ' + item.price + ' ⭐</button>';
     grid.appendChild(div);
   });
 }
@@ -364,11 +369,10 @@ function renderTargets(myItem) {
       selectedTargetCode = gift.code;
       updateUI();
     };
-    div.innerHTML = `
-      <div class="gift-emoji">${gift.emoji}</div>
-      <div class="gift-name">${gift.name}</div>
-      <div class="gift-cost">${gift.price} ⭐</div>
-    `;
+    div.innerHTML =
+      '<div class="gift-emoji">' + gift.emoji + '</div>' +
+      '<div class="gift-name">' + gift.name + '</div>' +
+      '<div class="gift-cost">' + gift.price + ' ⭐</div>';
     grid.appendChild(div);
   });
 }
@@ -382,11 +386,10 @@ function renderAdmin() {
     div.className = "gift-item";
     div.style.borderColor = "#f59e0b";
     div.onclick = () => adminGiveGift(gift.code);
-    div.innerHTML = `
-      <div class="gift-emoji">${gift.emoji}</div>
-      <div class="gift-name">${gift.name}</div>
-      <div class="gift-cost" style="color: var(--green);">+ Взять (${gift.price} ⭐)</div>
-    `;
+    div.innerHTML =
+      '<div class="gift-emoji">' + gift.emoji + '</div>' +
+      '<div class="gift-name">' + gift.name + '</div>' +
+      '<div class="gift-cost" style="color: var(--green);">+ Взять (' + gift.price + ' ⭐)</div>';
     grid.appendChild(div);
   });
 }
@@ -402,7 +405,7 @@ function adminGiveGift(code) {
   state.inventory.push({ ...gift });
   saveState();
   updateUI();
-  showResult(gift.emoji, "Выдано админу!", `Предмет «${gift.name}» добавлен в ваш инвентарь.`);
+  showResult(gift.emoji, "Выдано админу!", "Предмет «" + gift.name + "» добавлен в ваш инвентарь.");
 }
 
 function adminAddStars() {
@@ -478,7 +481,7 @@ function spinUpgrade() {
     : winAngle + Math.random() * (360 - winAngle - 4) + 2;
 
   currentDeg += 1440 + (360 - (currentDeg % 360)) + stopAngle;
-  document.getElementById("pointerWrap").style.transform = `rotate(${currentDeg}deg)`;
+  document.getElementById("pointerWrap").style.transform = "rotate(" + currentDeg + "deg)";
 
   setTimeout(() => {
     isSpinning = false;
@@ -487,7 +490,7 @@ function spinUpgrade() {
 
     if (win) {
       state.inventory.push({ ...targetItem });
-      showResult(targetItem.emoji, "Апгрейд успешен!", `Вы выиграли: ${targetItem.name} (${targetItem.price} ⭐)!`);
+      showResult(targetItem.emoji, "Апгрейд успешен!", "Вы выиграли: " + targetItem.name + " (" + targetItem.price + " ⭐)!");
     } else {
       showResult("💥", "Не повезло", "Стрелка остановилась в серой зоне. Попробуйте ещё раз!");
     }
