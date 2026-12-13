@@ -40,7 +40,6 @@
       box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
     }
 
-    /* Колесо апгрейда */
     .wheel-box {
       position: relative; width: 210px; height: 210px; margin: 8px auto 14px;
       display: flex; align-items: center; justify-content: center;
@@ -68,7 +67,6 @@
       border-top: 18px solid #fff; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
     }
 
-    /* Слоты выбора */
     .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .slot-card {
       background: var(--card); border: 1px dashed #3b4262; border-radius: 14px;
@@ -88,7 +86,6 @@
     }
     .spin-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Вкладки */
     .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
     .tab-btn {
       flex: 1; padding: 10px 6px; border: 1px solid #2e344e; border-radius: 10px;
@@ -115,7 +112,6 @@
       background: #374151; color: #fff; font-size: 11px; cursor: pointer;
     }
 
-    /* Модальные окна */
     .modal {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
       z-index: 100; align-items: center; justify-content: center; padding: 16px;
@@ -189,7 +185,6 @@
       <div class="grid" id="targetsGrid"></div>
     </div>
 
-    <!-- Закрытая вкладка только для @dobadab -->
     <div class="panel" id="panelAdmin">
       <div style="margin-bottom: 10px; padding: 8px; background: #262015; border: 1px solid #f59e0b; border-radius: 10px; font-size: 12px;">
         👑 <b>Админ-панель (@dobadab)</b><br/>
@@ -200,7 +195,6 @@
     </div>
   </div>
 
-  <!-- Окно подписки -->
   <div class="modal" id="subModal">
     <div class="modal-box">
       <div style="font-size: 36px;">🔒</div>
@@ -212,7 +206,6 @@
     </div>
   </div>
 
-  <!-- Окно результата -->
   <div class="modal" id="resModal">
     <div class="modal-box">
       <div id="resEmoji" style="font-size: 42px;">🎉</div>
@@ -223,13 +216,12 @@
   </div>
 
   <script>
-    
+
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg) {
   tg.ready();
   tg.expand();
 }
-
 
 const GIFTS = [
   { code: "bear", name: "Плюшевый мишка", emoji: "🧸", price: 15 },
@@ -248,25 +240,22 @@ const GIFTS = [
   { code: "watch", name: "Swiss Watch", emoji: "⌚", price: 2500 }
 ];
 
+
 const urlParams = new URLSearchParams(window.location.search);
 let isSub = urlParams.get("sub") === "1";
 
 function isAdminDobadab() {
-  const tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
-  const tgUsername = tgUser && tgUser.username ? tgUser.username.toLowerCase() : "";
-  if (tgUsername) {
-    return tgUsername === "dobadab";
-  }
-  return urlParams.get("admin") === "1";
+  const u = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+  const name = u && u.username ? u.username.toLowerCase() : "";
+  return name ? name === "dobadab" : urlParams.get("admin") === "1";
 }
 
 function openChannelLink() {
-  const channelName = "BITE_VPN_NEWS";
-  const channelUrl = "https://" + "t.me/" + channelName;
+  const url = "https://" + "t.me/" + "BITE_VPN_NEWS";
   if (tg && typeof tg.openTelegramLink === "function") {
-    tg.openTelegramLink(channelUrl);
+    tg.openTelegramLink(url);
   } else {
-    window.open(channelUrl, "_blank");
+    window.open(url, "_blank");
   }
 }
 
@@ -285,6 +274,31 @@ function saveState() {
   localStorage.setItem("upgrader_state_v1", JSON.stringify(state));
 }
 
+function makeCard(gift, subText, isSelected, onClick) {
+  const div = document.createElement("div");
+  div.className = "gift-item";
+  div.style.borderColor = isSelected ? "var(--accent)" : "#353b57";
+
+  const body = document.createElement("div");
+  body.onclick = onClick;
+
+  const em = document.createElement("div");
+  em.className = "gift-emoji";
+  em.textContent = gift.emoji;
+
+  const nm = document.createElement("div");
+  nm.className = "gift-name";
+  nm.textContent = gift.name;
+
+  const pr = document.createElement("div");
+  pr.className = "gift-cost";
+  pr.textContent = subText;
+
+  body.append(em, nm, pr);
+  div.appendChild(body);
+  return div;
+}
+
 function updateUI() {
   document.getElementById("balanceVal").textContent = state.balance;
   document.getElementById("slotsVal").textContent = state.inventory.length;
@@ -292,31 +306,17 @@ function updateUI() {
 
   const myItem = selectedMyIdx !== null ? state.inventory[selectedMyIdx] : null;
   const mySlot = document.getElementById("mySlot");
-  if (myItem) {
-    mySlot.classList.add("active");
-    document.getElementById("mySlotIcon").textContent = myItem.emoji;
-    document.getElementById("mySlotName").textContent = myItem.name;
-    document.getElementById("mySlotPrice").textContent = myItem.price + " ⭐";
-  } else {
-    mySlot.classList.remove("active");
-    document.getElementById("mySlotIcon").textContent = "➕";
-    document.getElementById("mySlotName").textContent = "Нажми выбрать";
-    document.getElementById("mySlotPrice").textContent = "";
-  }
+  mySlot.classList.toggle("active", !!myItem);
+  document.getElementById("mySlotIcon").textContent = myItem ? myItem.emoji : "➕";
+  document.getElementById("mySlotName").textContent = myItem ? myItem.name : "Нажми выбрать";
+  document.getElementById("mySlotPrice").textContent = myItem ? myItem.price + " ⭐" : "";
 
   const targetItem = GIFTS.find(g => g.code === selectedTargetCode) || null;
   const targetSlot = document.getElementById("targetSlot");
-  if (targetItem) {
-    targetSlot.classList.add("active");
-    document.getElementById("targetSlotIcon").textContent = targetItem.emoji;
-    document.getElementById("targetSlotName").textContent = targetItem.name;
-    document.getElementById("targetSlotPrice").textContent = targetItem.price + " ⭐";
-  } else {
-    targetSlot.classList.remove("active");
-    document.getElementById("targetSlotIcon").textContent = "🎯";
-    document.getElementById("targetSlotName").textContent = "Нажми выбрать";
-    document.getElementById("targetSlotPrice").textContent = "";
-  }
+  targetSlot.classList.toggle("active", !!targetItem);
+  document.getElementById("targetSlotIcon").textContent = targetItem ? targetItem.emoji : "🎯";
+  document.getElementById("targetSlotName").textContent = targetItem ? targetItem.name : "Нажми выбрать";
+  document.getElementById("targetSlotPrice").textContent = targetItem ? targetItem.price + " ⭐" : "";
 
   let chance = 0;
   if (myItem && targetItem && targetItem.price > myItem.price) {
@@ -325,35 +325,31 @@ function updateUI() {
   document.getElementById("chanceText").textContent = chance + "%";
   document.getElementById("wheelRing").style.background =
     "conic-gradient(var(--green) " + (chance * 3.6) + "deg, #2a2f45 " + (chance * 3.6) + "deg)";
-
   document.getElementById("spinBtn").disabled = !(chance > 0 && !isSpinning);
 
   renderInventory();
   renderTargets(myItem);
-  if (isAdminDobadab()) {
-    renderAdmin();
-  }
+  if (isAdminDobadab()) renderAdmin();
 }
 
 function renderInventory() {
   const grid = document.getElementById("invGrid");
   grid.innerHTML = "";
-  if (state.inventory.length === 0) {
-    grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:var(--muted); font-size:13px; padding:16px;">Инвентарь пуст. Заберите бесплатного мишку!</div>';
+  if (!state.inventory.length) {
+    const empty = document.createElement("div");
+    empty.style.cssText = "grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;padding:16px;";
+    empty.textContent = "Инвентарь пуст. Заберите бесплатного мишку!";
+    grid.appendChild(empty);
     return;
   }
   state.inventory.forEach((item, idx) => {
-    const div = document.createElement("div");
-    div.className = "gift-item";
-    div.style.borderColor = selectedMyIdx === idx ? "var(--accent)" : "#353b57";
-    div.innerHTML =
-      '<div onclick="selectMyItem(' + idx + ')">' +
-        '<div class="gift-emoji">' + item.emoji + '</div>' +
-        '<div class="gift-name">' + item.name + '</div>' +
-        '<div class="gift-cost">' + item.price + ' ⭐</div>' +
-      '</div>' +
-      '<button class="sell-btn" onclick="sellItem(' + idx + ')">Продать за ' + item.price + ' ⭐</button>';
-    grid.appendChild(div);
+    const card = makeCard(item, item.price + " ⭐", selectedMyIdx === idx, () => selectMyItem(idx));
+    const btn = document.createElement("button");
+    btn.className = "sell-btn";
+    btn.textContent = "Продать за " + item.price + " ⭐";
+    btn.onclick = () => sellItem(idx);
+    card.appendChild(btn);
+    grid.appendChild(card);
   });
 }
 
@@ -362,18 +358,11 @@ function renderTargets(myItem) {
   grid.innerHTML = "";
   const minPrice = myItem ? myItem.price : 0;
   GIFTS.filter(g => g.price > minPrice).forEach(gift => {
-    const div = document.createElement("div");
-    div.className = "gift-item";
-    div.style.borderColor = selectedTargetCode === gift.code ? "var(--accent)" : "#353b57";
-    div.onclick = () => {
+    const card = makeCard(gift, gift.price + " ⭐", selectedTargetCode === gift.code, () => {
       selectedTargetCode = gift.code;
       updateUI();
-    };
-    div.innerHTML =
-      '<div class="gift-emoji">' + gift.emoji + '</div>' +
-      '<div class="gift-name">' + gift.name + '</div>' +
-      '<div class="gift-cost">' + gift.price + ' ⭐</div>';
-    grid.appendChild(div);
+    });
+    grid.appendChild(card);
   });
 }
 
@@ -382,24 +371,14 @@ function renderAdmin() {
   const grid = document.getElementById("adminGrid");
   grid.innerHTML = "";
   GIFTS.forEach(gift => {
-    const div = document.createElement("div");
-    div.className = "gift-item";
-    div.style.borderColor = "#f59e0b";
-    div.onclick = () => adminGiveGift(gift.code);
-    div.innerHTML =
-      '<div class="gift-emoji">' + gift.emoji + '</div>' +
-      '<div class="gift-name">' + gift.name + '</div>' +
-      '<div class="gift-cost" style="color: var(--green);">+ Взять (' + gift.price + ' ⭐)</div>';
-    grid.appendChild(div);
+    const card = makeCard(gift, "+ Взять (" + gift.price + " ⭐)", false, () => adminGiveGift(gift.code));
+    card.style.borderColor = "#f59e0b";
+    grid.appendChild(card);
   });
 }
 
 function adminGiveGift(code) {
-  if (!isAdminDobadab()) return;
-  if (state.inventory.length >= 50) {
-    alert("Инвентарь заполнен (50/50)!");
-    return;
-  }
+  if (!isAdminDobadab() || state.inventory.length >= 50) return;
   const gift = GIFTS.find(g => g.code === code);
   if (!gift) return;
   state.inventory.push({ ...gift });
@@ -418,23 +397,17 @@ function adminAddStars() {
 function selectMyItem(idx) {
   selectedMyIdx = idx;
   const myItem = state.inventory[idx];
-  const targetItem = GIFTS.find(g => g.code === selectedTargetCode);
-  if (targetItem && targetItem.price <= myItem.price) {
-    selectedTargetCode = null;
-  }
+  const target = GIFTS.find(g => g.code === selectedTargetCode);
+  if (target && target.price <= myItem.price) selectedTargetCode = null;
   updateUI();
 }
 
 function sellItem(idx) {
   if (isSpinning) return;
-  const item = state.inventory[idx];
-  state.balance += item.price;
+  state.balance += state.inventory[idx].price;
   state.inventory.splice(idx, 1);
-  if (selectedMyIdx === idx) {
-    selectedMyIdx = null;
-  } else if (selectedMyIdx > idx) {
-    selectedMyIdx--;
-  }
+  if (selectedMyIdx === idx) selectedMyIdx = null;
+  else if (selectedMyIdx > idx) selectedMyIdx--;
   saveState();
   updateUI();
 }
@@ -448,10 +421,7 @@ function claimFreeBear() {
     showResult("🧸", "Уже получено", "Вы уже забирали бесплатного мишку за подписку!");
     return;
   }
-  if (state.inventory.length >= 50) {
-    alert("Освободите место в инвентаре!");
-    return;
-  }
+  if (state.inventory.length >= 50) return;
   state.inventory.push({ ...GIFTS[0] });
   state.freeBearClaimed = true;
   saveState();
@@ -487,7 +457,6 @@ function spinUpgrade() {
     isSpinning = false;
     state.inventory.splice(selectedMyIdx, 1);
     selectedMyIdx = null;
-
     if (win) {
       state.inventory.push({ ...targetItem });
       showResult(targetItem.emoji, "Апгрейд успешен!", "Вы выиграли: " + targetItem.name + " (" + targetItem.price + " ⭐)!");
@@ -523,7 +492,6 @@ function showResult(emoji, title, desc) {
 }
 
 function closeModal(id) {
-  document.getElementById(id).classList.remove("open");
+document.getElementById(id).classList.remove("open");
 }
-
 updateUI();
